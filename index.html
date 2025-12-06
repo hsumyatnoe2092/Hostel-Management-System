@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>အင်းလေး ဟိုစတယ် — Inle Lake သို့ သွားရာတံခါး</title>
+    
+    <!-- Load Tailwind CSS CDN FIRST -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Configure Tailwind CSS for Dark Mode support -->
+    <script>
+        // NOTE: tailwind.config can now be defined because the CDN script has been loaded above.
+        tailwind.config = {
+            darkMode: 'class', // Enable dark mode based on 'dark' class on HTML tag
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-teal': '#2A7F7A',
+                        'primary-yellow': '#FCD34D',
+                        'bg-light': '#f7f9fb',
+                        'bg-dark': '#111827',
+                        'card-dark': '#1F2937',
+                    }
+                }
+            }
+        }
+        // Dark Mode Initialization: Check localStorage or system preference
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <!-- Load Three.js library for 3D content -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Inter Font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        /* Myanmar script is supported by common system fonts. */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for the hero banner to incorporate the image */
+        .hero-banner {
+            background-image: url('https://placehold.co/1920x800/226d6d/ffffff?text=Beautiful+Inle+Lake+View');
+            background-size: cover;
+            background-position: center;
+            height: 90vh; /* Increased height to accommodate 3D canvas */
+            position: relative;
+        }
+    </style>
+</head>
+<body class="text-gray-800 dark:text-gray-200 bg-bg-light dark:bg-bg-dark transition-colors duration-500">
+
+    <!-- Navigation Bar -->
+    <header class="bg-white dark:bg-card-dark shadow-md sticky top-0 z-50 transition-colors duration-500">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-primary-teal dark:text-primary-yellow">အင်းလေး ဟိုစတယ် (Inlay Hostel)</h1>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex space-x-6 text-sm font-medium">
+                    <a href="#home" class="hover:text-primary-teal dark:hover:text-primary-yellow transition duration-150">ပင်မစာမျက်နှာ (Home)</a>
+                    <a href="#about" class="hover:text-primary-teal dark:hover:text-primary-yellow transition duration-150">ကျွန်ုပ်တို့အကြောင်း (About)</a>
+                    <a href="#rooms" class="hover:text-primary-teal dark:hover:text-primary-yellow transition duration-150">အခန်းနှင့် ဈေးနှုန်း (Rooms)</a>
+                    <a href="#contact" class="hover:text-primary-teal dark:hover:text-primary-yellow transition duration-150">ကြိုတင်မှာယူရန် (Book Now)</a>
+                </div>
+                <!-- Dark Mode Toggle Button -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-primary-yellow shadow-lg hover:ring-2 ring-primary-yellow transition duration-300" aria-label="Toggle Dark Mode">
+                    <svg id="sun-icon" class="h-6 w-6 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor"><!-- Sun Icon --><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                    <svg id="moon-icon" class="h-6 w-6 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><!-- Moon Icon --><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+                </button>
+                <a href="#contact" class="bg-primary-teal dark:bg-primary-yellow text-white dark:text-gray-900 px-4 py-2 rounded-xl text-sm font-semibold hover:opacity-90 transition duration-200 shadow-xl hidden sm:block">ကြိုတင်မှာယူရန်</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 1. Home / Landing Page (Hero) -->
+    <section id="home" class="hero-banner flex items-center justify-center text-center">
+        <div class="bg-black bg-opacity-40 dark:bg-opacity-70 p-8 sm:p-12 rounded-xl max-w-5xl mx-4 backdrop-blur-sm">
+            <h2 class="text-4xl sm:text-6xl font-extrabold text-white mb-4" lang="my">
+                အင်းလေး ဟိုစတယ်
+            </h2>
+            <p class="text-xl sm:text-2xl font-semibold text-white mb-6" lang="my">
+                အင်းလေးကန် အနီးမှ သက်သာချောင်ချိပြီး ယဉ်ကျေးမှုထွန်းကားသော ခရီးသည်စခန်း
+            </p>
+            <p class="text-lg text-gray-100 mb-8" lang="my">
+                အင်းလေး ဟိုစတယ်မှ ကြိုဆိုပါတယ်။ ကျွန်ုပ်တို့သည် ညောင်ရွှေမြို့လယ်တွင် တည်ရှိပြီး အင်းလေးကန်သို့ သွားသော တူးမြောင်းနှင့် မိနစ်ပိုင်းသာ ဝေးပါသည်။ သင်သည် တစ်ကိုယ်တော် ခရီးသွား၊ ကျောပိုးအိတ်လွယ် ခရီးသွား သို့မဟုတ် အဖွဲ့ငယ် ဖြစ်စေ၊ ကျွန်ုပ်တို့၏ ဟိုစတယ်သည် ရှမ်းပြည်နယ်၏ အလှနှင့် ယဉ်ကျေးမှုကို စူးစမ်းရန် သက်သောင့်သက်သာရှိသော နေရာ ဖြစ်ပါသည်။
+            </p>
+
+            <!-- 3D Canvas Container -->
+            <div id="three-d-container" class="w-full h-40 mt-8 mb-6 flex justify-center items-center">
+                <canvas id="three-d-canvas" class="rounded-xl shadow-xl border-4 border-primary-yellow dark:border-primary-teal transition-colors duration-500"></canvas>
+            </div>
+
+            <a href="#contact" class="bg-primary-yellow text-primary-teal font-bold text-lg px-8 py-3 rounded-xl shadow-2xl hover:bg-[#f6c21e] transition duration-300 transform hover:scale-105">
+                ရရှိနိုင်မှု ကြည့်ရန် / ကြိုတင်မှာယူရန်
+            </a>
+        </div>
+    </section>
+
+    <!-- 2. About Us / Why Stay Here -->
+    <section id="about" class="py-16 sm:py-24 container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto text-center">
+            <h3 class="text-4xl font-bold text-primary-teal dark:text-primary-yellow mb-4" lang="my">အဘယ်ကြောင့် Inlay Hostel ကို ရွေးချယ်သင့်သလဲ?</h3>
+            <p class="text-xl text-gray-600 dark:text-gray-400 mb-12 transition-colors duration-500" lang="my">
+                တတ်နိုင်သော ဈေးနှုန်း၊ အဆင်ပြေမှုနှင့် ဒေသခံယဉ်ကျေးမှုတို့ ပေါင်းစပ်ထားသော နေရာ ဖြစ်ပါသည်။
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <!-- Feature Card 1 -->
+            <div class="bg-white dark:bg-card-dark p-6 rounded-xl shadow-lg border-t-4 border-primary-teal dark:border-primary-yellow hover:shadow-xl transition duration-300">
+                <div class="text-3xl text-primary-teal dark:text-primary-yellow mb-3">&#x2705;</div>
+                <h4 class="font-semibold text-xl mb-2" lang="my">သက်သာသော ဈေးနှုန်း</h4>
+                <p class="text-gray-600 dark:text-gray-400 text-sm transition-colors duration-500" lang="my">ဘတ်ဂျက် ခရီးသွားများအတွက် ပြီးပြည့်စုံသော အဆောင်အိပ်ရာများနှင့် သီးသန့်အခန်းများ။</p>
+            </div>
+            <!-- Feature Card 2 -->
+            <div class="bg-white dark:bg-card-dark p-6 rounded-xl shadow-lg border-t-4 border-primary-yellow dark:border-primary-teal hover:shadow-xl transition duration-300">
+                <div class="text-3xl text-primary-yellow dark:text-primary-teal mb-3">&#x1F6B2;</div>
+                <h4 class="font-semibold text-xl mb-2" lang="my">စက်ဘီး ငှားရမ်းခြင်း</h4>
+                <p class="text-gray-600 dark:text-gray-400 text-sm transition-colors duration-500" lang="my">အခမဲ့/ဈေးသက်သာသော စက်ဘီးများဖြင့် ညောင်ရွှေမြို့နှင့် ပတ်ဝန်းကျင်ကို စူးစမ်းပါ။</p>
+            </div>
+            <!-- Feature Card 3 -->
+            <div class="bg-white dark:bg-card-dark p-6 rounded-xl shadow-lg border-t-4 border-primary-teal dark:border-primary-yellow hover:shadow-xl transition duration-300">
+                <div class="text-3xl text-primary-teal dark:text-primary-yellow mb-3">&#x1F464;</div>
+                <h4 class="font-semibold text-xl mb-2" lang="my">ဖော်ရွေသော ဝန်ထမ်း</h4>
+                <p class="text-gray-600 dark:text-gray-400 text-sm transition-colors duration-500" lang="my">လှေခရီးစဉ်များ၊ ဒေသတွင်း ခရီးစဉ်များနှင့် သယ်ယူပို့ဆောင်ရေးများကို စီစဉ်ပေးရန် အသင့်ရှိသော အဖွဲ့။</p>
+            </div>
+            <!-- Feature Card 4 -->
+            <div class="bg-white dark:bg-card-dark p-6 rounded-xl shadow-lg border-t-4 border-primary-yellow dark:border-primary-teal hover:shadow-xl transition duration-300">
+                <div class="text-3xl text-primary-yellow dark:text-primary-teal mb-3">&#x1F4CC;</div>
+                <h4 class="font-semibold text-xl mb-2" lang="my">ဗဟိုတည်နေရာ</h4>
+                <p class="text-gray-600 dark:text-gray-400 text-sm transition-colors duration-500" lang="my">အင်းလေးကန်၊ ဈေးများ၊ စားသောက်ဆိုင်များနှင့် ဘတ်စ်ကားဂိတ်သို့ လွယ်ကူစွာ သွားရောက်နိုင်ခြင်း။</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Rooms & Pricing -->
+    <section id="rooms" class="bg-gray-100 dark:bg-gray-900 py-16 sm:py-24 transition-colors duration-500">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center mb-12">
+                <h3 class="text-4xl font-bold text-primary-teal dark:text-primary-yellow mb-4" lang="my">အခန်းနှင့် ဈေးနှုန်းများ</h3>
+                <p class="text-lg text-gray-600 dark:text-gray-400 transition-colors duration-500" lang="my">ကောင်းမွန်သော အိပ်စက်ခြင်းအတွက် သင်၏ သက်တောင့်သက်သာရှိသော ထောင့်ကို ရှာပါ။</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                <!-- Dorm Bed Card -->
+                <div class="bg-white dark:bg-card-dark rounded-xl shadow-xl overflow-hidden flex flex-col md:flex-row transition-colors duration-500">
+                    <img src="https://placehold.co/400x300/60a5fa/ffffff?text=Cozy+Dorm+Bed" alt="Dorm Bed" class="w-full md:w-1/2 object-cover h-48 md:h-auto">
+                    <div class="p-6 md:p-8 flex-grow">
+                        <h4 class="text-2xl font-bold text-primary-teal dark:text-primary-yellow mb-2" lang="my">အဆောင်အိပ်ရာ</h4>
+                        <p class="text-3xl font-extrabold text-primary-yellow mb-4">
+                            USD 5–10 <span class="text-lg text-gray-500 dark:text-gray-400 font-normal" lang="my">တစ်ညလျှင်</span>
+                        </p>
+                        <ul class="list-none space-y-2 text-sm text-gray-600 dark:text-gray-400 transition-colors duration-500">
+                            <li>&#x2714; သန့်ရှင်းသော အိပ်ရာခင်းနှင့် သဘက်</li>
+                            <li>&#x2714; သော့ခတ်နိုင်သော သေတ္တာ</li>
+                            <li>&#x2714; ဝိုင်ဖိုင်၊ အိပ်ရာဝင် မနက်စာ</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Private Room Card -->
+                <div class="bg-white dark:bg-card-dark rounded-xl shadow-xl overflow-hidden flex flex-col md:flex-row transition-colors duration-500">
+                    <img src="https://placehold.co/400x300/f87171/ffffff?text=Private+Double+Room" alt="Private Room" class="w-full md:w-1/2 object-cover h-48 md:h-auto">
+                    <div class="p-6 md:p-8 flex-grow">
+                        <h4 class="text-2xl font-bold text-primary-teal dark:text-primary-yellow mb-2" lang="my">သီးသန့်အခန်း</h4>
+                        <p class="text-3xl font-extrabold text-primary-yellow mb-4">
+                            USD 15–20 <span class="text-lg text-gray-500 dark:text-gray-400 font-normal" lang="my">တစ်ညလျှင်</span>
+                        </p>
+                        <ul class="list-none space-y-2 text-sm text-gray-600 dark:text-gray-400 transition-colors duration-500">
+                            <li>&#x2714; နှစ်ယောက်အိပ် သို့မဟုတ် အမွှာခုတင်</li>
+                            <li>&#x2714; သီးသန့်ရေချိုးခန်း (ရွေးချယ်နိုင်သည်)</li>
+                            <li>&#x2714; အလုပ်စားပွဲ / ထိုင်ခုံနေရာ</li>
+                            <li>&#x2714; အဆောင်သုံး ပစ္စည်းများ အားလုံး ပါဝင်သည်</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Booking & Contact Form -->
+    <section id="contact" class="py-16 sm:py-24 container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <h3 class="text-4xl font-bold text-primary-teal dark:text-primary-yellow mb-4" lang="my">သင်၏ တည်းခိုမှုကို ကြိုတင်မှာယူပါ</h3>
+                <p class="text-lg text-gray-600 dark:text-gray-400 transition-colors duration-500" lang="my">အခန်းရရှိနိုင်မှုနှင့် ကြိုတင်မှာယူရန် ကျွန်ုပ်တို့ကို တိုက်ရိုက်ဆက်သွယ်ပါ။</p>
+            </div>
+
+            <div class="bg-white dark:bg-card-dark p-8 sm:p-10 rounded-xl shadow-2xl border border-gray-100 dark:border-gray-700 transition-colors duration-500">
+                <form onsubmit="handleBooking(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Name -->
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300" lang="my">အမည်အပြည့်အစုံ</label>
+                            <input type="text" name="name" id="name" required
+                                class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal">
+                        </div>
+                        <!-- Email -->
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">အီးမေးလ်လိပ်စာ</label>
+                            <input type="email" name="email" id="email" required
+                                class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal">
+                        </div>
+                        <!-- Phone -->
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ဖုန်းနံပါတ်</label>
+                            <input type="tel" name="phone" id="phone"
+                                class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal" placeholder="+95 9XXXXXXXX">
+                        </div>
+                        <!-- Guests -->
+                        <div>
+                            <label for="guests" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ဧည့်သည် အရေအတွက်</label>
+                            <input type="number" name="guests" id="guests" required min="1" max="10" value="1"
+                                class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal">
+                        </div>
+                        <!-- Arrival Date -->
+                        <div>
+                            <label for="arrival" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ရောက်ရှိမည့်နေ့</label>
+                            <input type="date" name="arrival" id="arrival" required
+                                class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal">
+                        </div>
+                        <!-- Departure Date -->
+                        <div>
+                            <label for="departure" class="block text-sm font-medium text-gray-700 dark:text-gray-300">ထွက်ခွာမည့်နေ့</label>
+                            <input type="date" name="departure" id="departure" required
+                                class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal">
+                        </div>
+                    </div>
+
+                    <!-- Room Type -->
+                    <div>
+                        <label for="room_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">နှစ်သက်သော အခန်းအမျိုးအစား</label>
+                        <select id="room_type" name="room_type" required
+                            class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal">
+                            <option value="dorm" lang="my">အဆောင်အိပ်ရာ (USD 5-10)</option>
+                            <option value="private" lang="my">သီးသန့်အခန်း (USD 15-20)</option>
+                        </select>
+                    </div>
+
+                    <!-- Special Requests -->
+                    <div>
+                        <label for="requests" class="block text-sm font-medium text-gray-700 dark:text-gray-300">အထူးတောင်းဆိုချက်များ (စက်ဘီး၊ လှေခရီးစဉ်၊ ကြာရှည်တည်းခိုမှု စသည်)</label>
+                        <textarea id="requests" name="requests" rows="3"
+                            class="mt-1 block w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg shadow-sm p-3 focus:ring-primary-teal focus:border-primary-teal"></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-primary-teal dark:bg-primary-yellow text-white dark:text-gray-900 font-bold py-3 px-4 rounded-xl shadow-lg hover:opacity-90 transition duration-300 transform hover:scale-[1.01]">
+                        ကြိုတင်မှာယူမှု စုံစမ်းရန် ပေးပို့ပါ
+                    </button>
+                </form>
+                
+                <!-- Booking Response Message Box -->
+                <div id="booking-message" class="hidden mt-6 p-4 text-center rounded-lg font-semibold transition-all duration-300"></div>
+
+                <div class="mt-10 pt-6 border-t border-gray-200 dark:border-gray-700 text-center transition-colors duration-500">
+                    <h5 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-4" lang="my">ကျွန်ုပ်တို့ကို တိုက်ရိုက်ဆက်သွယ်ပါ</h5>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                        <span class="block font-medium">ဖုန်း: <a href="tel:+959XXXXXXXX" class="text-primary-teal dark:text-primary-yellow hover:underline">+95 9XXXXXXXX</a></span>
+                        <span class="block font-medium">အီးမေးလ်: <a href="mailto:hostelinlay@example.com" class="text-primary-teal dark:text-primary-yellow hover:underline">hostelinlay@example.com</a></span>
+                        <span class="block" lang="my">လိပ်စာ: ညောင်ရွှေ၊ ရှမ်းပြည်နယ်၊ မြန်မာ (တူးမြောင်း / လှေဆိပ်နား)</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Footer -->
+    <footer class="bg-gray-800 dark:bg-gray-950 text-white dark:text-gray-400 py-8 transition-colors duration-500">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            <div class="mb-4 space-x-4">
+                <a href="https://maps.google.com/?q=Nyaung+Shwe" target="_blank" class="hover:text-primary-yellow transition duration-200" lang="my">မြေပုံနှင့် လမ်းညွှန်ချက်များ ကြည့်ရန်</a>
+                <span class="text-gray-500">|</span>
+                <a href="#" class="hover:text-primary-yellow transition duration-200" lang="my">အိမ်စည်းကမ်းနှင့် သတ်မှတ်ချက်များ</a>
+            </div>
+            <p class="text-gray-400 dark:text-gray-500">&copy; 2024 Inlay Hostel. All rights reserved. Comfort & Culture by Inle Lake.</p>
+            <p class="text-xs text-gray-500 mt-2" lang="my">မှတ်ချက်- ခရီးသွားများ အထူးများပြားသော လများမှာ အောက်တိုဘာလမှ ဖေဖော်ဝါရီလ ဖြစ်ပါသည်။ ကြိုတင်မှာယူပါ။</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic for Dark Mode and 3D Scene -->
+    <script>
+        // --- Dark Mode Logic ---
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            // Update 3D colors when mode changes
+            if (window.update3DColors) {
+                window.update3DColors(isDark);
+            }
+        }
+
+        // --- Booking Message Box Logic (Replaces alert()) ---
+        function showMessage(message, type = 'success') {
+            const msgBox = document.getElementById('booking-message');
+            msgBox.textContent = message;
+            msgBox.classList.remove('hidden', 'bg-red-100', 'bg-green-100', 'text-red-800', 'text-green-800');
+            
+            if (type === 'success') {
+                msgBox.classList.add('bg-green-100', 'text-green-800');
+            } else if (type === 'error') {
+                msgBox.classList.add('bg-red-100', 'text-red-800');
+            }
+
+            setTimeout(() => {
+                msgBox.classList.add('hidden');
+            }, 5000);
+        }
+
+        function handleBooking(event) {
+            event.preventDefault();
+            
+            // In a real application, this data would be sent to a server (e.g., Firebase/Firestore)
+            // For this static demo, we simulate a successful submission.
+            
+            const form = event.target;
+            const name = form.name.value;
+            const arrival = form.arrival.value;
+            const roomType = form.room_type.value;
+
+            const confirmationMessage = `ကျေးဇူးတင်ပါသည်။ ${name} (Thank you, ${name})! ${arrival} နေ့မှ စတင်၍ ${roomType} အတွက် သင်၏ ကြိုတင်မှာယူမှု စုံစမ်းမေးမြန်းခြင်းကို ကျွန်ုပ်တို့ လက်ခံရရှိပါပြီ။`;
+
+            showMessage(confirmationMessage, 'success');
+            form.reset();
+        }
+
+        // --- Three.js Cute Lake/Boat Scene ---
+
+        window.onload = function () {
+            init3DScene();
+        }
+
+        let scene, camera, renderer, object;
+
+        function init3DScene() {
+            const container = document.getElementById('three-d-container');
+            const canvas = document.getElementById('three-d-canvas');
+
+            // 1. Scene Setup
+            scene = new THREE.Scene();
+            
+            // 2. Camera Setup (Orthographic for 'cute' 2.5D look)
+            const aspect = container.clientWidth / container.clientHeight;
+            const frustumSize = 10;
+            camera = new THREE.OrthographicCamera(
+                frustumSize * aspect / - 2, frustumSize * aspect / 2,
+                frustumSize / 2, frustumSize / - 2,
+                0.1, 1000
+            );
+            camera.position.set(2, 2, 5); // Slightly elevated view
+            camera.lookAt(scene.position);
+
+            // 3. Renderer Setup
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // 4. Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            // 5. Create Cute Object (A Simple Floating Boat/Prism)
+            const createBoat = () => {
+                const isDark = document.documentElement.classList.contains('dark');
+                const boatColor = isDark ? 0xFCD34D : 0x2A7F7A; // Yellow in dark, Teal in light
+                const waterColor = isDark ? 0x0F172A : 0x60A5FA; // Dark Blue in dark, Light Blue in light
+
+                // A. Boat Hull (Prism)
+                const hullGeometry = new THREE.CylinderGeometry(0, 0.5, 0.2, 4);
+                const hullMaterial = new THREE.MeshPhongMaterial({ color: boatColor, flatShading: true });
+                const hull = new THREE.Mesh(hullGeometry, hullMaterial);
+                hull.rotation.y = Math.PI / 4; // Rotate to look like a diamond/boat bottom
+
+                // B. Simple Mast (Cylinder)
+                const mastGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.8, 8);
+                const mastMaterial = new THREE.MeshPhongMaterial({ color: 0xcccccc });
+                const mast = new THREE.Mesh(mastGeometry, mastMaterial);
+                mast.position.y = 0.5;
+                
+                // C. Simple Sail (Triangle Plane)
+                const sailShape = new THREE.Shape();
+                sailShape.moveTo(0, 0);
+                sailShape.lineTo(0.6, 0.4);
+                sailShape.lineTo(0, 0.8);
+                sailShape.lineTo(0, 0);
+                
+                const sailGeometry = new THREE.ShapeGeometry(sailShape);
+                const sailMaterial = new THREE.MeshPhongMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+                const sail = new THREE.Mesh(sailGeometry, sailMaterial);
+                sail.position.set(0.05, 0.1, 0);
+                
+                // Group the boat
+                const boat = new THREE.Group();
+                boat.add(hull, mast, sail);
+                boat.rotation.y = -Math.PI / 8;
+
+                // D. Water Base (for floating effect)
+                const waterGeometry = new THREE.PlaneGeometry(8, 8, 32, 32);
+                const waterMaterial = new THREE.MeshPhongMaterial({ color: waterColor, transparent: true, opacity: 0.8 });
+                const water = new THREE.Mesh(waterGeometry, waterMaterial);
+                water.rotation.x = -Math.PI / 2;
+                water.position.y = -0.5;
+
+                const fullObject = new THREE.Group();
+                fullObject.add(water);
+                // Center the boat slightly above the water
+                boat.position.y = 0; 
+                fullObject.add(boat);
+
+                return fullObject;
+            };
+
+            object = createBoat();
+            scene.add(object);
+
+            // 6. Animation Loop
+            const animate = (time) => {
+                requestAnimationFrame(animate);
+
+                const isDark = document.documentElement.classList.contains('dark');
+                const rotationSpeed = isDark ? 0.001 : 0.003;
+                
+                // Simple rotation
+                object.rotation.y += rotationSpeed * (isDark ? -1 : 1);
+                
+                // Cute "floating" bounce
+                object.position.y = Math.sin(time * 0.001) * 0.1;
+
+                if (resizeRendererToDisplaySize(renderer, container)) {
+                    const canvas = renderer.domElement;
+                    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+                    camera.updateProjectionMatrix();
+                }
+
+                renderer.render(scene, camera);
+            };
+
+            // Global function to update 3D colors when dark mode is toggled
+            window.update3DColors = (isDark) => {
+                // Re-create the object to change colors dynamically
+                scene.remove(object);
+                object = createBoat();
+                scene.add(object);
+            };
+
+            animate(0);
+        }
+
+        // --- Responsive Resizing for Three.js ---
+        function resizeRendererToDisplaySize(renderer, container) {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            const needsResize = renderer.domElement.width !== width || renderer.domElement.height !== height;
+            if (needsResize) {
+                renderer.setSize(width, height, false);
+            }
+            return needsResize;
+        }
+        
+        // Ensure the canvas container fills its parent width immediately
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('three-d-container');
+            if (container) {
+                container.style.width = '100%';
+                container.style.height = '200px'; // Fixed height for visual consistency
+            }
+        });
+
+        window.addEventListener('resize', () => {
+             const container = document.getElementById('three-d-container');
+             if (container && window.resizeRendererToDisplaySize) {
+                // Manually trigger resize check
+                window.resizeRendererToDisplaySize(renderer, container);
+             }
+        });
+
+    </script>
+</body>
+</html>
